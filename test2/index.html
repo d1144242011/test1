@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDGs性別平權</title>
+  <style>
+    :root {
+      --bg-sky: #bfe3ff;
+      --bg-field: #cfe9b5;
+      --path: #d7c19c;
+      --hut-wall: #c49a6c;
+      --hut-roof: #8c6a3f;
+      --hud-bg: rgba(255,255,255,.9);
+      --accent: #2b7a78;
+      --danger: #c62828;
+      --success: #2e7d32;
+      --shadow: 0 8px 20px rgba(0,0,0,.15);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "Noto Sans TC", sans-serif; background: var(--bg-sky); }
+
+    /* HUD */
+    .hud {
+      position: fixed; inset: 12px 12px auto 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 60;
+    }
+    .title {
+      padding: 8px 12px;
+      background: var(--hud-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+    }
+    .score {
+      padding: 8px 12px;
+      background: var(--hud-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+    }
+    .music {
+      margin-left: 6px;
+      padding: 8px 12px;
+      background: var(--hud-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+    }
+
+    /* Map */
+    .map-wrap { width: 100%; height: 100vh; display: grid; grid-template-rows: 1fr 2fr; }
+    .sky { background: linear-gradient(#bfe3ff, #e8f5ff); }
+    .field { position: relative; background: linear-gradient(#d7f3bf, var(--bg-field)); }
+
+    /* Huts */
+    .hut { position: absolute; width: 110px; height: 90px; cursor: pointer; transition: transform .2s, opacity .3s; }
+    .hut:hover { transform: translateY(-4px) scale(1.02); }
+    .wall { position: absolute; bottom: 0; left: 8px; right: 8px; height: 58px; background: var(--hut-wall); border-radius: 8px; }
+    .roof { position: absolute; left: 0; right: 0; bottom: 52px; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-bottom: 45px solid var(--hut-roof); }
+    .door { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 26px; height: 40px; background: #5d4630; border-radius: 6px 6px 0 0; }
+    .tag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #fff; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+
+    .hut.p1 { top: 10%; left: 12%; }
+    .hut.p2 { top: 12%; right: 12%; }
+    .hut.p3 { top: 22%; left: 28%; }
+    .hut.p4 { top: 26%; right: 26%; }
+    .hut.p5 { top: 38%; left: 8%; }
+    .hut.p6 { top: 40%; right: 8%; }
+    .hut.p7 { bottom: 18%; left: 24%; }
+    .hut.p8 { bottom: 16%; right: 24%; }
+    .hut.p9 { bottom: 8%; left: 8%; }
+    .hut.p10 { bottom: 8%; right: 10%; }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.35);
+      display: none; align-items: center; justify-content: center;
+      z-index: 70; padding: 16px;
+    }
+    .modal.show { display: flex; }
+    .card {
+      width: min(720px, 92vw);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .intro-list { text-align: left; max-width: 440px; margin: auto; }
+    .intro-list li { margin: 8px 0; }
+
+    .btn { border: 0; padding: 12px 14px; border-radius: 12px; background: #f6f7fb; cursor: pointer; font-size: 16px; }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.secondary { background: #eceff1; }
+    .btn.success { background: var(--success); color: #fff; }
+    .btn.danger { background: var(--danger); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="title">SDGs性別平權</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <div class="score" id="scoreBox">答對：0 / 10</div>
+      <button class="music" id="musicBtn">♪ 音樂</button>
+    </div>
+  </div>
+
+  <audio id="bgm" src="assets/bgm.mp3" loop preload="auto"></audio>
+
+  <main class="map-wrap">
+    <div class="sky"></div>
+    <div class="field" id="field">
+      <!-- 10 huts -->
+      <div class="hut p1" data-hut="0"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">1</span></div>
+      <div class="hut p2" data-hut="1"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">2</span></div>
+      <div class="hut p3" data-hut="2"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">3</span></div>
+      <div class="hut p4" data-hut="3"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">4</span></div>
+      <div class="hut p5" data-hut="4"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">5</span></div>
+      <div class="hut p6" data-hut="5"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">6</span></div>
+      <div class="hut p7" data-hut="6"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">7</span></div>
+      <div class="hut p8" data-hut="7"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">8</span></div>
+      <div class="hut p9" data-hut="8"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">9</span></div>
+      <div class="hut p10" data-hut="9"><span class="roof"></span><span class="wall"></span><span class="door"></span><span class="tag">10</span></div>
+    </div>
+  </main>
+
+  <!-- Intro Modal -->
+  <section class="modal show" id="introModal">
+    <div class="card" style="text-align:center;">
+      <h1>遊戲說明</h1>
+      <ul class="intro-list">
+        <li>☆ 請點選畫面中的<strong>房子</strong>，每個房子搭配 1 題單選題。</li>
+        <li>☆ 答題後，不論對錯，答過題的房子都會消失。</li>
+        <li>☆ 答對題數若小於 8 題，會出現重新挑戰的訊息與按鈕。</li>
+        <li>☆ 答對 8 題（含）以上，即可前往下一關。</li>
+        <li>☆ 全部關卡完成，可製作個人過關證書！</li>
+      </ul>
+      <button class="btn primary" id="startBtn" style="margin-top:16px;">開始遊戲</button>
+    </div>
+  </section>
+
+  <!-- Question Modal -->
+  <section class="modal" id="modal">
+    <div class="card">
+      <h2 id="qTitle">題目</h2>
+      <div id="qMeta"></div>
+      <div id="options"></div>
+      <button class="btn secondary" id="closeBtn" style="margin-top:12px;">關閉</button>
+    </div>
+  </section>
+
+  <!-- End Modal -->
+  <section class="modal" id="endModal">
+    <div class="card" style="text-align:center;">
+      <h2>挑戰結果</h2>
+      <div id="finalBadge"></div>
+      <h3 id="endMsg"></h3>
+      <button class="btn danger" id="retryBtn">重新挑戰</button>
+      <a href="level2.html" id="nextBtn" class="btn success" style="display:none; text-decoration:none;">前往下一關</a>
+    </div>
+  </section>
+
+  <script>
+    const QUESTIONS = [
+      { text: "聯合國SDGs第5項目標的核心是？", options: ["性別平等與賦權", "消除飢餓", "潔淨飲水與衛生", "產業創新與基礎建設"], correctIndex: 0 },
+      { text: "所謂性別薪資差距最貼近的描述是：", options: ["不考慮職務與工時，僅比較最高薪的差距", "比較男性與女性在可比條件下的平均薪資差異", "指男性一定比女性賺得多", "僅發生在科技業"], correctIndex: 1 },
+      { text: "下列何者屬於性別刻板印象？", options: ["女生數學比較差、男生比較理性", "每個人能力不同，需看情況", "團隊合作可互補長處", "應以證據評估個體表現"], correctIndex: 0 },
+      { text: "校園推動性別友善的作法為何？", options: ["限制穿著自由以免爭議", "設置性別友善廁所與尊重自我認同", "只在活動日宣導即可", "以性別劃分社團名額"], correctIndex: 1 },
+      { text: "關於育嬰/陪產假，下列何者較符合性別平權？", options: ["只允許母親請假", "鼓勵任何性別都可請並去汙名化", "請假的員工應被降薪", "員工請假等於不負責任"], correctIndex: 1 },
+      { text: "下列何者可能構成性騷擾？", options: ["未經同意持續評論外貌或身材", "正式會議討論工作進度", "詢問工作分工與時程", "遵守職場行為準則"], correctIndex: 0 },
+      { text: "尊重多元性別的具體作法是：", options: ["只用法律姓名稱呼", "使用對方自我認同的稱謂與代名詞", "避免與不同想法的人互動", "在背後以外號稱呼"], correctIndex: 1 },
+      { text: "家庭家務分工較符合平權的原則是：", options: ["以性別決定誰做家事", "依成員協商並考量時間與能力", "家事只屬於年長者", "誰收入高誰不用做"], correctIndex: 1 },
+      { text: "下列何者有助縮小性別差距？", options: ["同工同酬法規與落實", "避免蒐集任何數據", "禁止男性進入育兒空間", "媒體只報導男性成就"], correctIndex: 0 },
+      { text: "遇到網路上的性別歧視言論時，較好的做法是：", options: ["以歧視回應歧視", "忽視所有訊息", "以事實與理性溝通、必要時檢舉", "公開個資報復"], correctIndex: 2 }
+    ];
+
+    let score = 0, asked = 0, passShown = false;
+    const total = QUESTIONS.length;
+    const used = new Set();
+
+    const scoreBox = document.getElementById('scoreBox');
+    const modal = document.getElementById('modal');
+    const endModal = document.getElementById('endModal');
+    const introModal = document.getElementById('introModal');
+    const optionsBox = document.getElementById('options');
+    const qTitle = document.getElementById('qTitle');
+    const qMeta = document.getElementById('qMeta');
+    const finalBadge = document.getElementById('finalBadge');
+    const endMsg = document.getElementById('endMsg');
+    const retryBtn = document.getElementById('retryBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('musicBtn');
+    const startBtn = document.getElementById('startBtn');
+
+    const order = [...Array(total).keys()].sort(() => Math.random() - 0.5);
+
+    document.querySelectorAll('.hut').forEach(h => {
+      h.addEventListener('click', () => {
+        if (used.has(h.dataset.hut) || passShown) return;
+        const qIdx = order[Number(h.dataset.hut)];
+        openQuestion(qIdx, h);
+      });
+    });
+
+    function openQuestion(qIdx, el) {
+      const q = QUESTIONS[qIdx];
+      qTitle.textContent = q.text;
+      qMeta.textContent = `第 ${asked + 1} 題（需≥8題通過）`;
+      optionsBox.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        b.onclick = () => handleAnswer(i === q.correctIndex, el);
+        optionsBox.appendChild(b);
+      });
+      modal.classList.add('show');
+    }
+
+    function handleAnswer(correct, el) {
+      asked++; used.add(el.dataset.hut);
+      if (correct) score++;
+      scoreBox.textContent = `答對：${score} / ${total}`;
+      modal.classList.remove('show');
+      el.style.opacity = '0';
+      setTimeout(() => el.style.display = 'none', 300);
+
+      if (!passShown && score >= 8) { passShown = true; showEnd(true); return; }
+      if (asked >= total) showEnd(score >= 8);
+    }
+
+    function showEnd(pass) {
+      finalBadge.textContent = `分數 ${score} / ${total}`;
+      endMsg.textContent = pass ? '太棒了！你通過了第一關！' : '未達 8 題，請再試一次！';
+      nextBtn.style.display = pass ? 'inline-block' : 'none';
+      endModal.classList.add('show');
+    }
+
+    closeBtn.onclick = () => modal.classList.remove('show');
+    retryBtn.onclick = () => location.reload();
+
+    startBtn.onclick = () => {
+      introModal.classList.remove('show');
+      tryPlayMusic();
+    };
+
+    musicBtn.onclick = () => {
+      if (bgm.paused) { bgm.volume = 0.5; bgm.play(); musicBtn.textContent = '♪ 音樂：開'; }
+      else { bgm.pause(); musicBtn.textContent = '♪ 音樂：關'; }
+    };
+
+    function tryPlayMusic() {
+      bgm.volume = 0.5;
+      bgm.play().catch(()=>{});
+    }
+  </script>
+</body>
+</html>

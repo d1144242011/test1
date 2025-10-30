@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDGs不塑永續-淨灘｜第三頁：學習證書</title>
+  <style>
+    :root{
+      --paper: #fffdf7;
+      --ink: #0f172a;
+      --accent: #16a34a; /* 綠色：永續意象 */
+      --gold: #d4af37;  /* 金色：證書邊框裝飾 */
+    }
+    *{box-sizing: border-box;}
+    html,body{height:100%;margin:0;font-family: "Noto Sans TC", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--ink);}
+
+    /* 版面容器（螢幕顯示為置中卡片） */
+    body{display:grid;place-items:center;background:linear-gradient(135deg,#e6f7ff,#fff6e6);}    
+    .page{width:min(900px,92vw);background:var(--paper);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.12);padding:24px 28px 28px;}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{font-weight:800;letter-spacing:.5px}
+    .brand small{display:block;font-weight:500;color:#64748b}
+
+    /* 證書本體 */
+    .certificate{
+      position:relative;
+      border: 6px double var(--gold);
+      border-radius: 16px;
+      padding: 40px 36px;
+      background:
+        radial-gradient(ellipse at top right, rgba(22,163,74,.06), transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(22,163,74,.06), transparent 55%),
+        var(--paper);
+      min-height: 540px;
+    }
+    .ribbon{position:absolute;top:-14px;left:24px;background:var(--accent);color:#fff;padding:6px 14px;border-radius:10px;box-shadow:0 8px 18px rgba(22,163,74,.35)}
+    .title{margin:6px 0 12px;text-align:center;font-weight:900;font-size: clamp(22px, 4.6vw, 40px);letter-spacing:1px}
+    .subtitle{margin-top:2px;text-align:center;color:#334155}
+
+    .nameLine{margin:28px auto 18px;max-width:720px;display:flex;flex-direction:column;align-items:center;gap:8px}
+    .nameLabel{font-weight:700;color:#1f2937}
+    .namePreview{
+      font-weight:900;letter-spacing:.8px;
+      font-size: clamp(26px, 5.2vw, 42px);
+      padding: 6px 14px;
+      border-bottom: 3px solid #0f172a;
+      min-width: 260px;
+      text-align: center;
+    }
+
+    .desc{margin:18px auto 22px;max-width:720px;line-height:1.8;color:#334155;text-align:center}
+
+    .meta{display:flex;justify-content:space-between;gap:12px;max-width:720px;margin:26px auto 0;color:#475569}
+    .meta div{display:flex;flex-direction:column}
+    .meta small{opacity:.8}
+
+    /* 底部操作列（僅螢幕顯示） */
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+    .inputWrap{display:flex;gap:8px;align-items:center;background:#ffffffcc;padding:8px 12px;border-radius:12px;border:1px solid #e5e7eb;backdrop-filter:saturate(140%) blur(6px)}
+    input[type="text"]{font-size:16px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;min-width:220px}
+    .btn{appearance:none;border:0;border-radius:12px;padding:10px 16px;font-weight:800;letter-spacing:.3px;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff;box-shadow:0 10px 22px rgba(22,163,74,.35)}
+
+    /* 列印樣式 */
+    @media print{
+      @page{size: A4 portrait; margin: 14mm}
+      body{background:#fff;}
+      .page{width:auto;box-shadow:none;border-radius:0;padding:0}
+      header,.toolbar{display:none !important}
+      .certificate{min-height: auto;border-width: 8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">SDGs不塑永續-淨灘<small>第三頁｜學習證書</small></div>
+      <div style="color:#64748b">v1.0</div>
+    </header>
+
+    <section class="certificate" aria-label="學習證書">
+      <div class="ribbon">官方認證</div>
+      <h1 class="title">SDGs 性別平權小達人</h1>
+      <p class="subtitle">特此證明下列學習者對性別平等理念具有良好理解與實踐態度</p>
+
+      <div class="nameLine">
+        <div class="nameLabel">受證人姓名</div>
+        <div class="namePreview" id="certName">（請於下方輸入姓名）</div>
+      </div>
+
+      <p class="desc">
+        恭喜獲得「SDGs 性別平權小達人」稱號！
+        本證書用以表彰你在互動關卡中的表現與對<a href="https://www.un.org/sustainabledevelopment/gender-equality/" target="_blank" rel="noreferrer">聯合國永續發展目標（SDG 5）</a>之支持。
+      </p>
+
+      <div class="meta">
+        <div><small>授證單位</small><strong>校園永續推動小組</strong></div>
+        <div><small>授證日期</small><strong id="certDate">—</strong></div>
+        <div><small>證書編號</small><strong id="certNo">SDG5-00000</strong></div>
+      </div>
+    </section>
+
+    <!-- 操作列（輸入姓名 + 列印） -->
+    <div class="toolbar">
+      <label class="inputWrap" for="nameInput">
+        <span>姓名：</span>
+        <input id="nameInput" type="text" placeholder="請輸入你的姓名" maxlength="20" />
+      </label>
+      <button class="btn primary" id="printBtn">下載（列印）</button>
+    </div>
+  </div>
+
+  <script>
+    // 元素
+    const nameInput = document.getElementById('nameInput');
+    const certName  = document.getElementById('certName');
+    const certDate  = document.getElementById('certDate');
+    const certNo    = document.getElementById('certNo');
+    const printBtn  = document.getElementById('printBtn');
+
+    // 產生日期與簡易編號
+    function pad(n){return n.toString().padStart(2,'0')}
+    function refreshMeta(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = pad(d.getMonth()+1);
+      const day = pad(d.getDate());
+      certDate.textContent = `${y}-${m}-${day}`;
+      // 以日期 + 隨機碼做簡易編號（非唯一，僅示意）
+      certNo.textContent = `SDG5-${y}${m}${day}-${Math.floor(Math.random()*900+100)}`;
+    }
+    refreshMeta();
+
+    // 姓名即時同步到證書區
+    function syncName(){
+      const v = (nameInput.value || '').trim();
+      certName.textContent = v || '（請於下方輸入姓名）';
+    }
+    nameInput.addEventListener('input', syncName);
+
+    // 列印前保證更新姓名，再呼叫 window.print()
+    function doPrint(){
+      syncName();
+      window.print();
+    }
+    printBtn.addEventListener('click', doPrint);
+
+    // 某些瀏覽器支援 beforeprint/afterprint 事件，列印前再同步一次
+    window.addEventListener('beforeprint', syncName);
+  </script>
+</body>
+</html>

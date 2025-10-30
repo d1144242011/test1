@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDGs性別平權-情境題</title>
+  <style>
+    :root{
+      --hud:rgba(255,255,255,.95);--accent:#2b7a78;--good:#2e7d32;--bad:#c62828;--shadow:0 10px 24px rgba(0,0,0,.14)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:#e8f5ff}
+
+    /* HUD */
+    .hud{position:fixed;inset:12px 12px auto 12px;display:flex;align-items:center;gap:10px;z-index:90}
+    .title{background:var(--hud);padding:8px 12px;border-radius:12px;font-weight:800;box-shadow:var(--shadow)}
+    .score{margin-left:auto;background:var(--hud);padding:8px 12px;border-radius:12px;font-weight:700;box-shadow:var(--shadow)}
+
+    /* SCENE：使用者可替換背景圖 */
+    .scene{height:100vh;position:relative;overflow:hidden;background:#dff3ff center/cover no-repeat}
+
+    /* FLOWERS（改為匯入圖片） */
+    .flower{position:absolute;width:96px;height:96px;cursor:pointer;z-index:5;transition:opacity .2s;}
+    .flower img{width:100%;height:100%;object-fit:contain;display:block}
+    .flower:focus-visible{outline:4px solid #e0f2fe;border-radius:12px}
+
+    /* MODALS (Intro / Set / Result) */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:120;padding:16px}
+    .modal.show{display:flex}
+    .card{width:min(920px,94vw);background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:20px}
+
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#334155;font-weight:700}
+
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+    .drop{min-height:160px;border:2px dashed #90caf9;border-radius:12px;padding:10px;background:#f7fbff}
+    .drop h3{margin:0 0 8px 0}
+    .bank{min-height:120px;border:2px dashed #cfd8dc;border-radius:12px;padding:10px;background:#fafafa}
+
+    .cardlet{user-select:none;background:#ffffff;border:1px solid #e0e0e0;border-radius:10px;padding:10px;margin:6px 0;box-shadow:0 2px 6px rgba(0,0,0,.06);cursor:grab}
+    .cardlet:active{cursor:grabbing}
+
+    .btn{border:0;padding:12px 14px;border-radius:12px;background:#f1f5f9;cursor:pointer;font-size:16px}
+    .btn.primary{background:var(--accent);color:#fff}
+    .btn.good{background:var(--good);color:#fff}
+    .btn.bad{background:var(--bad);color:#fff}
+
+    .center{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+    /* Result overlay */
+    .result{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:130;padding:16px}
+    .result.show{display:flex}
+    .result .card{text-align:center}
+
+    /* Intro list */
+    .intro-list{max-width:700px;text-align:left;margin:10px auto 0;padding-left:1em}
+    .intro-list li{margin:6px 0}
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="title">SDGs性別平權-情境題</div>
+    <div class="score" id="scoreBox">答對：0 / 10</div>
+  </header>
+
+  <main class="scene" aria-label="遊樂園場景">
+    <!-- 背景圖將於開始後套用，請將檔案放在 assets/park_bg.jpg 或修改下方常數 -->
+  </main>
+
+  <!-- Intro Modal：遊戲說明與開始按鈕（置中） -->
+  <section class="modal show" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="card" style="text-align:center">
+      <h1 id="introTitle">遊戲說明</h1>
+      <ul class="intro-list">
+        <li>☆ 請點選畫面中的<strong>花朵</strong>，每組花朵會搭配 1 個題組。</li>
+        <li>☆ 每個題組都有 2 個觀念，請將行為或語句拖進「<strong>性別平等 / 不平等</strong>」兩邊的框中。</li>
+        <li>☆ 結局會依答對題數給予不同等級的結果，例如：再加油、進步中、平權達人。</li>
+        <li>☆ 全部做答結束，會得到對應的挑戰級別。</li>
+        <li>☛ 如果等級是「再加油」、「進步中」，會出現「再次挑戰」按鈕，請重新挑戰。</li>
+        <li>☛ 如果等級是「<strong>平權達人</strong>」（答對 ≧ 8 題），會出現「下載學習證書」按鈕，可以製作個人的過關證書喔！</li>
+        <li>☆ 挑戰結果對應的級別：<strong>0–3 題：再加油</strong>、<strong>4–7 題：進步中</strong>、<strong>8–10 題：平權達人</strong>。</li>
+      </ul>
+      <div class="center">
+        <button id="startBtn" class="btn primary" style="min-width:220px">開始遊戲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal for a question set -->
+  <section class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">
+        <h2 id="setTitle" style="margin:0">情境題組</h2>
+        <span class="pill" id="progressPill">第 1 組 / 共 3 組</span>
+      </div>
+      <p id="setDesc" style="margin:.25rem 0 .5rem;color:#475569"></p>
+
+      <div class="bank" id="bank" aria-label="可拖曳的卡片放置區"></div>
+
+      <div class="columns">
+        <div class="drop" id="dropEqual" data-type="equal" aria-label="性別平等 放置框">
+          <h3>性別平等 ✔</h3>
+          <div class="dropInner"></div>
+        </div>
+        <div class="drop" id="dropUnequal" data-type="unequal" aria-label="不平等 放置框">
+          <h3>不平等 ✖</h3>
+          <div class="dropInner"></div>
+        </div>
+      </div>
+
+      <div class="center">
+        <button class="btn" id="resetBtn">重置本題組</button>
+        <button class="btn primary" id="submitBtn">送出答案</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result overlay -->
+  <section class="result" id="result">
+    <div class="card">
+      <h2 id="gradeTitle" style="margin-top:0">等級結果</h2>
+      <p id="gradeText" style="font-size:18px"></p>
+      <div class="center">
+        <button class="btn bad" id="retryBtn">再次挑戰</button>
+        <a class="btn good" id="certBtn" href="certificate.html" style="display:none;text-decoration:none">下載學習證書</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ===== 可自訂素材路徑 =====
+    const PARK_BG_URL = 'assets/park_bg.jpg';     // ← 放你的遊樂園背景圖
+    const FLOWER_IMG_URL = 'assets/flower.png';   // ← 放你的花朵圖（透明背景佳）
+
+    // ===== 題庫設計：3 組題組；總卡片數 10（符合 0–10 分級距） =====
+    const SETS = [
+      {
+        title: '校園互動',
+        desc: '辨識在課堂與社團互動中的平權行為',
+        items: [
+          { text: '輪流發言，讓被打斷者先說完', type: 'equal' },
+          { text: '以外貌綽號稱呼同學', type: 'unequal' },
+          { text: '尊重自我認同並使用對方希望的稱謂', type: 'equal' },
+          { text: '以性別限制社團參與', type: 'unequal' }
+        ]
+      },
+      {
+        title: '求職招聘',
+        desc: '看懂職場訊息與面試中的偏見',
+        items: [
+          { text: '以職能與條件描述職缺，不限性別', type: 'equal' },
+          { text: '面試詢問是否計畫懷孕', type: 'unequal' },
+          { text: '同工同酬，薪資依能力與資歷', type: 'equal' }
+        ]
+      },
+      {
+        title: '家庭與照顧',
+        desc: '理解家庭分工與照顧權益的平權觀念',
+        items: [
+          { text: '任何性別皆可請育嬰／陪產假', type: 'equal' },
+          { text: '家事一律交由女性成員負責', type: 'unequal' },
+          { text: '依時間與能力協商公平分工', type: 'equal' }
+        ]
+      }
+    ];
+
+    const scene = document.querySelector('.scene');
+    const scoreBox = document.getElementById('scoreBox');
+    const introModal = document.getElementById('introModal');
+    const startBtn = document.getElementById('startBtn');
+
+    const setModal = document.getElementById('setModal');
+    const setTitle = document.getElementById('setTitle');
+    const setDesc = document.getElementById('setDesc');
+    const progressPill = document.getElementById('progressPill');
+    const bank = document.getElementById('bank');
+    const dropEqual = document.getElementById('dropEqual');
+    const dropUnequal = document.getElementById('dropUnequal');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const result = document.getElementById('result');
+    const gradeTitle = document.getElementById('gradeTitle');
+    const gradeText = document.getElementById('gradeText');
+    const retryBtn = document.getElementById('retryBtn');
+    const certBtn = document.getElementById('certBtn');
+
+    let correct = 0;           // 總正確計數（0..10）
+    let openedFlower = null;   // 目前開啟題組的花元素
+    let completedSets = 0;     // 完成題組數（0..3）
+
+    // ===== Start flow =====
+    startBtn.addEventListener('click', () => {
+      introModal.classList.remove('show');
+      // 套用背景圖
+      scene.style.backgroundImage = `url('${PARK_BG_URL}')`;
+      spawnFlowers();
+    });
+
+    // ===== 建立 3 朵花：隨機落在下半部 =====
+    function spawnFlowers() {
+      for (let i = 0; i < 3; i++) {
+        const flowerBtn = document.createElement('button');
+        flowerBtn.type = 'button';
+        flowerBtn.className = 'flower';
+        flowerBtn.setAttribute('aria-label', `題組花朵 ${i+1}`);
+        flowerBtn.dataset.setIndex = i;
+
+        const img = document.createElement('img');
+        img.src = FLOWER_IMG_URL;
+        img.alt = '題組花朵';
+        flowerBtn.appendChild(img);
+
+        const left = 6 + Math.random() * 88; // 6% ~ 94%
+        const top = 58 + Math.random() * 34; // 58% ~ 92% 下半部
+        flowerBtn.style.left = left + '%';
+        flowerBtn.style.top = top + '%';
+
+        flowerBtn.addEventListener('click', () => openSet(Number(flowerBtn.dataset.setIndex), flowerBtn));
+        scene.appendChild(flowerBtn);
+      }
+    }
+
+    // ===== 開啟題組（將該組卡片放入 bank） =====
+    function openSet(idx, flowerEl) {
+      openedFlower = flowerEl;
+      const data = SETS[idx];
+      setTitle.textContent = `情境題組 - ${data.title}`;
+      setDesc.textContent = data.desc;
+      progressPill.textContent = `第 ${completedSets + 1} 組 / 共 3 組`;
+
+      // 清空框
+      bank.innerHTML = '';
+      dropEqual.querySelector('.dropInner').innerHTML = '';
+      dropUnequal.querySelector('.dropInner').innerHTML = '';
+
+      // 洗牌並建立卡片
+      const items = [...data.items].sort(() => Math.random() - 0.5);
+      items.forEach(item => {
+        const c = document.createElement('div');
+        c.className = 'cardlet';
+        c.draggable = true;
+        c.textContent = item.text;
+        c.dataset.type = item.type; // 正解類型
+        c.addEventListener('dragstart', onDragStart);
+        bank.appendChild(c);
+      });
+
+      setModal.classList.add('show');
+    }
+
+    // ===== Drag & Drop 行為 =====
+    function onDragStart(e){
+      e.dataTransfer.setData('text/plain', e.target.dataset.type + '|' + e.target.textContent);
+    }
+    ;['dragover','drop'].forEach(evt => {
+      [dropEqual, dropUnequal, bank].forEach(zone => zone.addEventListener(evt, e => {
+        if (evt === 'dragover'){ e.preventDefault(); return; }
+        const [type, text] = e.dataTransfer.getData('text/plain').split('|');
+        const card = [...document.querySelectorAll('.cardlet')].find(n => n.textContent === text);
+        if (!card) return;
+        const targetInner = zone.classList.contains('drop') ? zone.querySelector('.dropInner') : zone; // bank 沒有 inner
+        targetInner.appendChild(card);
+      }));
+    });
+
+    resetBtn.addEventListener('click', () => {
+      [...dropEqual.querySelectorAll('.cardlet'), ...dropUnequal.querySelectorAll('.cardlet')].forEach(c => bank.appendChild(c));
+    });
+
+    submitBtn.addEventListener('click', () => {
+      // 計算本題組得分：只有放在正確框中的卡片才計分
+      let localCorrect = 0;
+      const placedCount = dropEqual.querySelectorAll('.cardlet').length + dropUnequal.querySelectorAll('.cardlet').length;
+      const setTotal = bank.querySelectorAll('.cardlet').length + placedCount; // 該組原始卡片數
+      if (placedCount < setTotal) { alert('請先將本題組所有卡片拖入任一框中'); return; }
+
+      dropEqual.querySelectorAll('.cardlet').forEach(c => { if (c.dataset.type === 'equal') localCorrect++; });
+      dropUnequal.querySelectorAll('.cardlet').forEach(c => { if (c.dataset.type === 'unequal') localCorrect++; });
+
+      correct += localCorrect;
+      completedSets++;
+
+      // 關閉題組並移除花朵
+      setModal.classList.remove('show');
+      if (openedFlower){ openedFlower.style.opacity = '0'; setTimeout(()=> openedFlower.remove(), 200); }
+
+      updateScore();
+      if (completedSets >= 3) {
+        showFinal();
+      }
+    });
+
+    function updateScore(){
+      scoreBox.textContent = `答對：${correct} / 10`;
+    }
+
+    // ===== 結算與等級判定（0–3 / 4–7 / 8–10） =====
+    function showFinal(){
+      let grade, desc;
+      if (correct <= 3) { grade = '再加油'; desc = '你已掌握部分觀念，建議回顧解析再挑戰！'; }
+      else if (correct <= 7) { grade = '進步中'; desc = '做得不錯！再加把勁就能成為平權達人。'; }
+      else { grade = '平權達人'; desc = '表現優秀！快去下載學習證書吧。'; }
+
+      gradeTitle.textContent = `等級：${grade}`;
+      gradeText.textContent = `最終成績：${correct} / 10。` + desc;
+
+      if (grade === '平權達人') {
+        certBtn.style.display = 'inline-block';
+        retryBtn.textContent = '再玩一次';
+      } else {
+        certBtn.style.display = 'none';
+        retryBtn.textContent = '再次挑戰';
+      }
+      result.classList.add('show');
+    }
+
+    retryBtn.addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>
